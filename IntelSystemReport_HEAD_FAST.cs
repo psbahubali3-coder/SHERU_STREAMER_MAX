@@ -4228,41 +4228,43 @@ namespace IntelSystemReport
 
 			public static string ExtractCountLabel(string scanResult)
 			{
-				if (string.IsNullOrEmpty(scanResult)) return "0 heads found";
-				System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(scanResult, @"(\d+)\s*(?:heads?|hits?|entities|targets?)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-				if (m.Success) return m.Groups[1].Value + " heads found";
-				return scanResult.IndexOf('✓') >= 0 ? "Heads ready" : "0 heads found";
+				if (string.IsNullOrEmpty(scanResult)) return "0 entities found";
+				System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(scanResult, @"(\d+)\s*(?:heads?|hits?|entities|targets?|found)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+				if (m.Success) return m.Groups[1].Value + " entities found";
+				System.Text.RegularExpressions.Match m2 = System.Text.RegularExpressions.Regex.Match(scanResult, @"\b(\d+)\b");
+				if (m2.Success && scanResult.IndexOf('✓') >= 0) return m2.Groups[1].Value + " entities found";
+				return scanResult.IndexOf('✓') >= 0 ? "Entities ready" : "0 entities found";
 			}
 
 			public void PollKeys()
 			{
 				if ((GetAsyncKeyState(0x75) & 0x8000) != 0) // F6: Scan only
 				{
-					Program.ShowEmulatorPopup("Scanning...", "Searching for heads...", true, false);
+					Program.ShowEmulatorPopup("SCANNING...", "Searching entities...", true, false);
 					string scanRes = FastScanHeadOnly().GetAwaiter().GetResult();
-					Program.ShowEmulatorPopup("Scan Complete", ExtractCountLabel(scanRes), scanRes.IndexOf('✓') >= 0, true);
+					Program.ShowEmulatorPopup("SCAN COMPLETE", ExtractCountLabel(scanRes), scanRes.IndexOf('✓') >= 0, true);
 					Thread.Sleep(150);
 				}
-				else if ((GetAsyncKeyState(0x78) & 0x8000) != 0) // F9: Head ON (enable directly if scanned, else scan+enable)
+				else if ((GetAsyncKeyState(0x78) & 0x8000) != 0) // F9: Head ON
 				{
 					string enRes = FastEnableHeadAimbot().GetAwaiter().GetResult();
 					if (enRes.IndexOf('✓') < 0 && enRes.IndexOf("already", StringComparison.OrdinalIgnoreCase) < 0)
 					{
-						Program.ShowEmulatorPopup("Scanning...", "Searching for heads...", true, false);
+						Program.ShowEmulatorPopup("SCANNING...", "Searching entities...", true, false);
 						string scanRes = FastScanHeadOnly().GetAwaiter().GetResult();
 						enRes = FastEnableHeadAimbot().GetAwaiter().GetResult();
-						Program.ShowEmulatorPopup("Head AimBot ON", ExtractCountLabel(scanRes), enRes.IndexOf('✓') >= 0, true);
+						Program.ShowEmulatorPopup("AIM BOT ON", ExtractCountLabel(scanRes), enRes.IndexOf('✓') >= 0, true);
 					}
 					else
 					{
-						Program.ShowEmulatorPopup("Head AimBot ON", "Locked & Active", true, true);
+						Program.ShowEmulatorPopup("AIM BOT ON", "Active", true, true);
 					}
 					Thread.Sleep(150);
 				}
 				else if ((GetAsyncKeyState(0x79) & 0x8000) != 0) // F10: Head OFF
 				{
 					FastDisableHeadAimbot().GetAwaiter().GetResult();
-					Program.ShowEmulatorPopup("Head AimBot OFF", "Restored", false, true);
+					Program.ShowEmulatorPopup("HEAD OFF", "Restored", false, true);
 					Thread.Sleep(150);
 				}
 				else if ((GetAsyncKeyState(0x76) & 0x8000) != 0) // F7: Neck ON
@@ -4270,21 +4272,21 @@ namespace IntelSystemReport
 					string enRes = FastEnableHeadAimbot().GetAwaiter().GetResult();
 					if (enRes.IndexOf('✓') < 0 && enRes.IndexOf("already", StringComparison.OrdinalIgnoreCase) < 0)
 					{
-						Program.ShowEmulatorPopup("Scanning...", "Searching for heads...", true, false);
+						Program.ShowEmulatorPopup("SCANNING...", "Searching entities...", true, false);
 						string scanRes = FastScanHeadOnly().GetAwaiter().GetResult();
 						enRes = FastEnableHeadAimbot().GetAwaiter().GetResult();
-						Program.ShowEmulatorPopup("Neck AimBot ON", ExtractCountLabel(scanRes), enRes.IndexOf('✓') >= 0, true);
+						Program.ShowEmulatorPopup("NECK AIM ON", ExtractCountLabel(scanRes), enRes.IndexOf('✓') >= 0, true);
 					}
 					else
 					{
-						Program.ShowEmulatorPopup("Neck AimBot ON", "Locked & Active", true, true);
+						Program.ShowEmulatorPopup("NECK AIM ON", "Active", true, true);
 					}
 					Thread.Sleep(150);
 				}
 				else if ((GetAsyncKeyState(0x77) & 0x8000) != 0) // F8: Neck OFF
 				{
 					FastDisableHeadAimbot().GetAwaiter().GetResult();
-					Program.ShowEmulatorPopup("Neck AimBot OFF", "Restored", false, true);
+					Program.ShowEmulatorPopup("NECK OFF", "Restored", false, true);
 					Thread.Sleep(150);
 				}
 				if (isVisibleEnabled && !ScanActive)
@@ -4556,7 +4558,7 @@ namespace IntelSystemReport
 							form.TopMost = true;
 							form.Width = 210;
 							form.Height = 48;
-							form.BackColor = System.Drawing.Color.FromArgb(12, 16, 26);
+							form.BackColor = System.Drawing.Color.FromArgb(10, 10, 12);
 							form.Opacity = 0.0;
 							form.Region = System.Drawing.Region.FromHrgn(CreateRoundRectRgn(0, 0, form.Width, form.Height, 14, 14));
 							form.Load += (s, e) =>
@@ -4571,13 +4573,13 @@ namespace IntelSystemReport
 							accent.Dock = System.Windows.Forms.DockStyle.Left;
 							accent.Width = 3;
 							accent.BackColor = isSuccess
-								? System.Drawing.Color.FromArgb(16, 185, 129)
-								: System.Drawing.Color.FromArgb(244, 63, 94);
+								? System.Drawing.Color.FromArgb(255, 255, 255)
+								: System.Drawing.Color.FromArgb(110, 110, 120);
 							form.Controls.Add(accent);
 
 							System.Windows.Forms.Label lblTitle = new System.Windows.Forms.Label();
 							lblTitle.Text = title;
-							lblTitle.ForeColor = System.Drawing.Color.FromArgb(248, 250, 252);
+							lblTitle.ForeColor = System.Drawing.Color.FromArgb(255, 255, 255);
 							lblTitle.Font = new System.Drawing.Font("Segoe UI", 9.5f, System.Drawing.FontStyle.Bold);
 							lblTitle.Location = new System.Drawing.Point(12, 7);
 							lblTitle.AutoSize = true;
@@ -4585,7 +4587,7 @@ namespace IntelSystemReport
 
 							System.Windows.Forms.Label lblSub = new System.Windows.Forms.Label();
 							lblSub.Text = subtitle;
-							lblSub.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
+							lblSub.ForeColor = System.Drawing.Color.FromArgb(180, 180, 190);
 							lblSub.Font = new System.Drawing.Font("Consolas", 8f, System.Drawing.FontStyle.Regular);
 							lblSub.Location = new System.Drawing.Point(12, 26);
 							lblSub.AutoSize = true;
