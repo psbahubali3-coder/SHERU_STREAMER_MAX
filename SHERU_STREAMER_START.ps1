@@ -28,4 +28,18 @@ while($true){[Threading.Thread]::Sleep(1000)}
 '@
 $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code))
 Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoP -EP Bypass -W Hidden -Enc $enc"
-Write-Output 'SHERU_STREAMER_MAX running hidden in RAM (no files saved) -> http://localhost:9000'
+$spin = @('|','/','-','\')
+$up = $false
+for ($i = 0; $i -lt 180; $i++) {
+    Write-Host -NoNewline ("`r[" + $spin[$i % 4] + "] Starting SHERU_STREAMER_MAX on localhost:9000... ")
+    try {
+        $tcp = New-Object Net.Sockets.TcpClient
+        $iar = $tcp.BeginConnect('127.0.0.1', 9000, $null, $null)
+        if ($iar.AsyncWaitHandle.WaitOne(200) -and $tcp.Connected) { $up = $true; $tcp.Close(); break }
+        $tcp.Close()
+    } catch {}
+    Start-Sleep -Milliseconds 250
+}
+Write-Host ""
+if ($up) { Write-Host "[OK] Ready -> http://localhost:9000" -ForegroundColor Green }
+else { Write-Host "[!] Timed out waiting for :9000 (try running PowerShell as Admin)" -ForegroundColor Red }
