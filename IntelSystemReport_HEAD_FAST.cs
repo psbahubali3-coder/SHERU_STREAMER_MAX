@@ -4223,7 +4223,7 @@ namespace IntelSystemReport
 
 			public string GetCurrentBinds()
 			{
-				return "9=AimbotON 0=AimbotOFF 6=NeckON 7=NeckOFF Enter=ReScan";
+				return "F6=Scan F7=NeckON F8=NeckOFF F9=HeadON F10=HeadOFF";
 			}
 
 			public static string ExtractCountLabel(string scanResult)
@@ -4236,39 +4236,55 @@ namespace IntelSystemReport
 
 			public void PollKeys()
 			{
-				if ((GetAsyncKeyState(0x39) & 0x8000) != 0)
-				{
-					Program.ShowEmulatorPopup("Scanning...", "Searching for heads...", true, false);
-					string scanRes = FastScanHeadOnly().GetAwaiter().GetResult();
-					FastEnableHeadAimbot().GetAwaiter().GetResult();
-					Program.ShowEmulatorPopup("AimBot ON", ExtractCountLabel(scanRes), true, true);
-					Thread.Sleep(150);
-				}
-				else if ((GetAsyncKeyState(0x30) & 0x8000) != 0)
-				{
-					FastDisableHeadAimbot().GetAwaiter().GetResult();
-					Program.ShowEmulatorPopup("AimBot OFF", "Restored", false, true);
-					Thread.Sleep(150);
-				}
-				else if ((GetAsyncKeyState(0x36) & 0x8000) != 0)
-				{
-					Program.ShowEmulatorPopup("Scanning...", "Searching for heads...", true, false);
-					string scanRes = FastScanHeadOnly().GetAwaiter().GetResult();
-					FastEnableHeadAimbot().GetAwaiter().GetResult();
-					Program.ShowEmulatorPopup("Neck AimBot ON", ExtractCountLabel(scanRes), true, true);
-					Thread.Sleep(150);
-				}
-				else if ((GetAsyncKeyState(0x37) & 0x8000) != 0)
-				{
-					FastDisableHeadAimbot().GetAwaiter().GetResult();
-					Program.ShowEmulatorPopup("Neck AimBot OFF", "Restored", false, true);
-					Thread.Sleep(150);
-				}
-				else if ((GetAsyncKeyState(0x0D) & 0x8000) != 0)
+				if ((GetAsyncKeyState(0x75) & 0x8000) != 0) // F6: Scan only
 				{
 					Program.ShowEmulatorPopup("Scanning...", "Searching for heads...", true, false);
 					string scanRes = FastScanHeadOnly().GetAwaiter().GetResult();
 					Program.ShowEmulatorPopup("Scan Complete", ExtractCountLabel(scanRes), scanRes.IndexOf('✓') >= 0, true);
+					Thread.Sleep(150);
+				}
+				else if ((GetAsyncKeyState(0x78) & 0x8000) != 0) // F9: Head ON (enable directly if scanned, else scan+enable)
+				{
+					string enRes = FastEnableHeadAimbot().GetAwaiter().GetResult();
+					if (enRes.IndexOf('✓') < 0 && enRes.IndexOf("already", StringComparison.OrdinalIgnoreCase) < 0)
+					{
+						Program.ShowEmulatorPopup("Scanning...", "Searching for heads...", true, false);
+						string scanRes = FastScanHeadOnly().GetAwaiter().GetResult();
+						enRes = FastEnableHeadAimbot().GetAwaiter().GetResult();
+						Program.ShowEmulatorPopup("Head AimBot ON", ExtractCountLabel(scanRes), enRes.IndexOf('✓') >= 0, true);
+					}
+					else
+					{
+						Program.ShowEmulatorPopup("Head AimBot ON", "Locked & Active", true, true);
+					}
+					Thread.Sleep(150);
+				}
+				else if ((GetAsyncKeyState(0x79) & 0x8000) != 0) // F10: Head OFF
+				{
+					FastDisableHeadAimbot().GetAwaiter().GetResult();
+					Program.ShowEmulatorPopup("Head AimBot OFF", "Restored", false, true);
+					Thread.Sleep(150);
+				}
+				else if ((GetAsyncKeyState(0x76) & 0x8000) != 0) // F7: Neck ON
+				{
+					string enRes = FastEnableHeadAimbot().GetAwaiter().GetResult();
+					if (enRes.IndexOf('✓') < 0 && enRes.IndexOf("already", StringComparison.OrdinalIgnoreCase) < 0)
+					{
+						Program.ShowEmulatorPopup("Scanning...", "Searching for heads...", true, false);
+						string scanRes = FastScanHeadOnly().GetAwaiter().GetResult();
+						enRes = FastEnableHeadAimbot().GetAwaiter().GetResult();
+						Program.ShowEmulatorPopup("Neck AimBot ON", ExtractCountLabel(scanRes), enRes.IndexOf('✓') >= 0, true);
+					}
+					else
+					{
+						Program.ShowEmulatorPopup("Neck AimBot ON", "Locked & Active", true, true);
+					}
+					Thread.Sleep(150);
+				}
+				else if ((GetAsyncKeyState(0x77) & 0x8000) != 0) // F8: Neck OFF
+				{
+					FastDisableHeadAimbot().GetAwaiter().GetResult();
+					Program.ShowEmulatorPopup("Neck AimBot OFF", "Restored", false, true);
 					Thread.Sleep(150);
 				}
 				if (isVisibleEnabled && !ScanActive)
@@ -5725,7 +5741,7 @@ namespace IntelSystemReport
                     <div class='control-info'>
                         <div class='control-title-row'>
                             <h3>Head Aimbot</h3>
-                            <span class='hotkey-pill'>9 / 0</span>
+                            <span class='hotkey-pill'>F9 / F10</span>
                         </div>
                         <p>Fast AoB scan &amp; +0xB8/+0xBC swap</p>
                     </div>
@@ -5744,7 +5760,7 @@ namespace IntelSystemReport
                     <div class='control-info'>
                         <div class='control-title-row'>
                             <h3>Neck Aimbot</h3>
-                            <span class='hotkey-pill'>6 / 7</span>
+                            <span class='hotkey-pill'>F7 / F8</span>
                         </div>
                         <p>Fast AoB scan &amp; +0xB8/+0xBC swap</p>
                     </div>
@@ -5767,7 +5783,7 @@ namespace IntelSystemReport
                     <div class='console-title'>SYSTEM LOG</div>
                 </div>
                 <div class='console-actions'>
-                    <button class='btn-clear' onclick='fastScanHead()'>Scan (Enter)</button>
+                    <button class='btn-clear' onclick='fastScanHead()'>Scan (F6)</button>
                     <button class='btn-clear' onclick='clearConsole()'>Clear</button>
                 </div>
             </div>
