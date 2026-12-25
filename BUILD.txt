@@ -1,0 +1,60 @@
+Intel System Report - HEAD + NECK (OB56 V7A) - FULL SOURCE
+==========================================================
+
+The whole program is ONE C# file: IntelSystemReport_HEAD_FAST.cs (216,049 bytes).
+Nothing else is compiled in. It contains:
+  - namespace KeyAuth   : api (login/2FA/blacklist...), encryption, json_wrapper, Logger, Ed25519 crypto
+  - class Program       : web server on :9000, routes, login/dashboard HTML+JS, preflight
+  - FastAimbotManager   : AOB scan, angle gate, swap + restore, writer threads, status, keybinds
+  - class Mem / PURPLE  : process attach, chunked batched AoB scanner, RPM/WPM helpers
+
+NECK AIMBOT ADDED (OB56 V7A)
+----------------------------
+  NeckScan pattern (143 tokens, 35 ??):
+    FF FF FF FF <64x 00> FF FF FF FF <20x 00> <35x ??> <14x 00> A5 43
+  NeckReadOffset  = 184 (0xB8, Hip)  -> read
+  NeckWriteOffset = 188 (0xBC, Neck) -> write
+  Gate AnglesOk (same shape as head): skip write unless slots look like angles.
+  Original write value tracked per address -> OFF restores.
+  Neck writer thread re-applies the swap every 5 ms while Neck is ON (same as fixed Head).
+  Hotkeys: F7 = Neck ON, F8 = Neck OFF   (Head stays F2 = ON, F3 = OFF)
+  HTTP (POST): /fast/fastscanneck, /fast/fastenableneck, /fast/fastdisableneck
+  UI: "Neck Aimbot" card (ON / OFF) added under the Aimbot card
+  Head and Neck are mutually exclusive (same 0xB8/0xBC pair in opposite directions):
+    enabling one disables + restores the other.
+  ScanLog lines: NECK TRY / NECK MISS / NECK pid=... / NECK-ON / NECK-OFF / NECK LOST / NECK RESTORE
+
+HEAD (unchanged - reference)
+----------------------------
+  AimbotScan pattern (140 tokens, 18 ??)
+  HeadReadOffset  = 188 (0xBC), HeadWriteOffset = 184 (0xB8)
+  HTTP: /fast/fastscanhead, /fast/fastenablehead, /fast/fastdisablehead
+
+BUILD
+-----
+The in-box .NET Framework csc.exe is C# 5 and FAILS on this file (C# 8 syntax).
+Tested recipe = Roslyn csc (Microsoft.Net.Compilers.Toolset, tasks\net472\csc.exe)
+run from the Framework64 directory so the default references resolve:
+
+  cd C:\Windows\Microsoft.NET\Framework64\v4.0.30319
+  csc.exe /nologo /platform:x64 /optimize+ /unsafe+ /target:exe ^
+    /out:IntelSystemReport_HEAD_NECK_FAST_OB56_20261218_x64.exe ^
+    /r:System.Numerics.dll IntelSystemReport_HEAD_FAST.cs
+
+build.cmd does exactly this (looks for csc.exe: %ROSLYN_CSC% -> beside script -> %TEMP%\opencode\roslyn\tasks\net472\csc.exe).
+
+Visual Studio alternative: open IntelSystemReport_HEAD_NECK_FAST.csproj
+(net48, x64, PackageReference Microsoft.NETFramework.ReferenceAssemblies 1.0.3), build Release|x64.
+
+RESULT BUILT HERE
+-----------------
+  IntelSystemReport_HEAD_NECK_FAST_OB56_20261218_x64.exe
+  210,944 bytes   SHA256 F463F5B6EE3CFEF1A248E47F3F18D424B97498F6BC3E07A0B715D03198C1DAE7
+  Source SHA256 6B1DA33E416FB4482C0BA3D2292E59052E0D5B9C2F7322DA916D1A2F4228ED1A
+
+Files
+-----
+  IntelSystemReport_HEAD_FAST.cs              full source (the entire program)
+  IntelSystemReport_HEAD_NECK_FAST.csproj     VS / dotnet project wrapper
+  build.cmd                                   Roslyn csc build (tested recipe)
+  BUILD.txt                                   this file

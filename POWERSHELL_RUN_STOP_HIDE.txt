@@ -1,0 +1,27 @@
+﻿=== INTEL SYSTEM REPORT - ZERO RUNTIME FILES / FULL HIDE / AUTO-START UNTIL STOP ===
+Copy this folder to the PC, paste [1] (1 line, works from any folder), [2] to stop forever, [3] to clear history.
+No exe, no dll, no temp script, no pid file: the payload in panel_payload.txt is compiled in RAM inside one hidden PowerShell host. [1] registers a hidden elevated scheduled task (At Log On), so the panel starts automatically every time the PC is turned on / you log in. [2] deletes that task and kills the host, so after STOP it will NEVER auto-start again until you paste [1].
+
+----------------------------------------------------
+[1] RUN + AUTO-START (1 line - hidden, survives PC restart)
+----------------------------------------------------
+Register-ScheduledTask StreamerPanelMax (New-ScheduledTaskAction powershell "-NoP -EP Bypass -W Hidden -Enc $((gc panel_payload.txt -Raw).Trim())" $PWD) (New-ScheduledTaskTrigger -AtLogOn) (New-ScheduledTaskPrincipal $env:USERNAME -RunLevel Highest) -Force|Start-ScheduledTask
+
+----------------------------------------------------
+[2] STOP + DISABLE AUTO-START (1 line)
+----------------------------------------------------
+Unregister-ScheduledTask StreamerPanelMax -Confirm:$false -EA 0;Stop-Process -Name "Streamer Panel" -Force -EA 0;Get-CimInstance Win32_Process|?{$_.CommandLine -like '*-Enc IwAgAEkATgBUAEUATABfAFAAQQBOAEUA*'}|%{Stop-Process $_.ProcessId -Force -EA 0}
+
+----------------------------------------------------
+[3] CLEAR FULL POWERSHELL HISTORY (1 line)
+----------------------------------------------------
+Clear-History -EA 0;rm "$env:APPDATA\Microsoft\Windows\PowerShell\PSReadLine\*history*" -Force -EA 0
+
+NOTES
+- panel_payload.txt MUST sit next to IntelSystemReport_HEAD_FAST.cs; do not rename or delete it. No runtime files; the latest .cs source is compiled in RAM each start.
+- [1] locates the folder itself: current directory, then the last known path (E:\PC SRC OB56\SHERU\IntelSystemReport_HEAD_NECK_FAST_FULLSRC_20261218\IntelSystemReport_HEAD_NECK_FAST), then a scan of all drives for panel_payload.txt (~15s, only if the first two miss). Must be Admin; internet needed on start (Roslyn 4.11 pulled into RAM from NuGet over TLS 1.2).
+- [1] creates hidden elevated scheduled task 'IntelPanelAutoStart' (trigger: At Log On, RunLevel Highest, Hidden, WorkingDirectory = folder with panel_payload.txt), kills any stale host/exe, starts the task immediately, and waits up to 20s until http://127.0.0.1:9000/ returns the STREAMER PANEL page. Shutting down / restarting the PC does not stop it: it auto-starts at next logon.
+- [2] deletes 'IntelPanelAutoStart' AND kills the hidden host + any panel exe, so after shutdown/restart nothing runs. Only pasting [1] again re-enables auto-start.
+- Check auto-start anytime: Get-ScheduledTask -TaskName 'IntelPanelAutoStart' | Select-Object TaskName,State
+- [3] clears session history + PSReadLine memory + PSReadLine history files (Windows PowerShell 5.1 and PowerShell 7). Kills no processes.
+- Aimbot: F2/F3 = Head (+0xB8/+0xBC encoded chest/neck swap), F7/F8 = AimBot Collider V7A OB56 (142-byte AoB; +0x100 head collider -> -0x3D4 locked aiming collider), F5/F6 = Female FakeDamage Fix (normalizes female damage pointer table to 0x06146585; auto-applied when enabling head/collider), F9 = AimBot Power (LOW/HIGH/MAX; MAX 1ms high-priority lock is default). Fast scan: multi-threaded AoB + verified hit cache (repeat scans ~65ms).
