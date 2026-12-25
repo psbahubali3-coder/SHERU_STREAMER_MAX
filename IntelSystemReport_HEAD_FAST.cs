@@ -4236,14 +4236,21 @@ namespace IntelSystemReport
 				return scanResult.IndexOf('✓') >= 0 ? "Entities ready" : "0 entities found";
 			}
 
+			private static int _isScanning = 0;
+
 			public void PollKeys()
 			{
 				if ((GetAsyncKeyState(0x75) & 0x8000) != 0) // F6: Scan only
 				{
-					Program.ShowEmulatorPopup("SCANNING...", "Searching entities...", true, false);
-					string scanRes = FastScanHeadOnly().GetAwaiter().GetResult();
-					Program.ShowEmulatorPopup("SCAN COMPLETE", ExtractCountLabel(scanRes), scanRes.IndexOf('✓') >= 0, true);
-					Thread.Sleep(150);
+					if (Interlocked.CompareExchange(ref _isScanning, 1, 0) != 0) return;
+					try
+					{
+						Program.ShowEmulatorPopup("SCANNING...", "Searching entities...", true, false);
+						string scanRes = FastScanHeadOnly().GetAwaiter().GetResult();
+						Program.ShowEmulatorPopup("SCAN COMPLETE", ExtractCountLabel(scanRes), scanRes.IndexOf('✓') >= 0, true);
+					}
+					finally { Interlocked.Exchange(ref _isScanning, 0); }
+					Thread.Sleep(250);
 				}
 				else if ((GetAsyncKeyState(0x78) & 0x8000) != 0) // F9: Head ON
 				{
