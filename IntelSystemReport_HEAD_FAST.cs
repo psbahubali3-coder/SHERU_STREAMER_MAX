@@ -4606,7 +4606,7 @@ namespace IntelSystemReport
 							lblClose.BringToFront();
 
 							int step = 0;
-							int closeAt = autoClose ? 95 : 260;
+							int closeAt = autoClose ? 66 : 260;
 							System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
 							timer.Interval = 30;
 							timer.Tick += (s, e) =>
